@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Harini ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Dancing Script for romantic accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        script: ['"Dancing Script"', 'cursive'],
+                    },
+                    colors: {
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        }
+                    },
+                    animation: {
+                        'float-slow': 'floatSlow 6s ease-in-out infinite',
+                        'heartbeat': 'heartbeat 1.5s ease-in-out infinite',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                        'wiggle': 'wiggle 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        heartbeat: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '14%': { transform: 'scale(1.15)' },
+                            '28%': { transform: 'scale(1)' },
+                            '42%': { transform: 'scale(1.15)' },
+                            '70%': { transform: 'scale(1)' },
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(0deg)' },
+                            '25%': { transform: 'rotate(-6deg)' },
+                            '75%': { transform: 'rotate(6deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom animations for floating background hearts */
+        @keyframes riseUp {
+            0% {
+                transform: translateY(110vh) scale(0.5) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-15vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            animation: riseUp linear infinite;
+            user-select: none;
+        }
+
+        /* Smooth transition for the dodging No button */
+        #no-btn {
+            transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        top 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background 0.25s ease,
+                        color 0.25s ease,
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease;
+            touch-action: manipulation;
+        }
+
+        /* Smooth scaling for the Yes button */
+        #yes-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        padding 0.3s ease,
+                        font-size 0.3s ease,
+                        box-shadow 0.3s ease,
+                        width 0.3s ease;
+            touch-action: manipulation;
+        }
+
+        /* Glassmorphism card styling */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 50px rgba(244, 63, 94, 0.15), 
+                        0 4px 15px rgba(244, 63, 94, 0.08);
+        }
+
+        /* Prevent unwanted scrolling when No button jumps around */
+        body {
+            overflow-x: hidden;
+            min-height: 100dvh;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-rose-100 via-pink-50 to-rose-200 text-slate-800 flex items-center justify-center p-4 relative selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Floating Background Hearts Container -->
+    <div id="hearts-bg" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Celebration Confetti Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+    <!-- Main Proposal Card -->
+    <main id="proposal-card" class="glass-card relative z-10 w-full max-w-md sm:max-w-lg rounded-3xl p-6 sm:p-10 text-center transition-all duration-500 overflow-hidden">
+        
+        <!-- Dynamic Mascot Illustration Container -->
+        <div id="mascot-container" class="w-44 h-44 sm:w-52 sm:h-52 mx-auto mb-4 flex items-center justify-center animate-float-slow">
+            <!-- Inline SVG Mascot will be injected/updated dynamically based on state -->
+        </div>
+
+        <!-- PROPOSAL VIEW (Initial State) -->
+        <div id="proposal-view" class="space-y-5">
+            <!-- Recipient Badge -->
+            <div id="recipient-badge" class="inline-block px-4 py-1 rounded-full bg-rose-100/80 text-rose-600 font-semibold text-sm tracking-wide shadow-sm">
+                Hey <span id="display-name">Harini</span> ✨
+            </div>
+
+            <!-- Main Question -->
+            <h1 id="display-question" class="text-3xl sm:text-4xl font-extrabold text-slate-800 leading-tight tracking-tight">
+                Will you be mine forever?
+            </h1>
+
+            <!-- Subtle pleading subtitle that updates when "No" is dodged -->
+            <p id="pleading-subtitle" class="text-rose-500 font-medium text-sm sm:text-base min-h-[1.5rem] transition-opacity duration-200">
+                Every moment with you feels like magic 💕
+            </p>
+
+            <!-- Interactive Buttons Area -->
+            <div id="buttons-wrapper" class="pt-4 flex flex-wrap items-center justify-center gap-4 min-h-[84px]">
+                <button id="yes-btn" 
+                        class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold rounded-2xl px-8 py-3.5 text-lg shadow-lg shadow-rose-500/30 hover:shadow-rose-500/50 cursor-pointer select-none z-20">
+                    Yes! 💖
+                </button>
+
+                <button id="no-btn" 
+                        class="bg-white hover:bg-slate-50 text-slate-600 font-semibold rounded-2xl px-7 py-3.5 text-base border border-slate-200 shadow-sm cursor-pointer select-none z-30">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <!-- CELEBRATION VIEW (Hidden until "Yes" is clicked) -->
+        <div id="celebration-view" class="hidden space-y-5 animate-fade-in">
+            <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-rose-500 text-white font-semibold text-xs uppercase tracking-wider shadow-sm animate-bounce-gentle">
+                <span>It's Official!</span> 💍
+            </div>
+
+            <h2 id="display-celebration-title" class="font-script text-4xl sm:text-5xl font-bold text-rose-600 leading-tight">
+                Yay!! I knew you'd say Yes, Harini! ❤️
+            </h2>
+
+            <p id="display-celebration-message" class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-sm mx-auto">
+                You just made me the happiest person in the entire world! Can't wait for all our adventures together. 🥰✨
+            </p>
+
+            <!-- Replay button after celebration -->
+            <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+                <button id="replay-btn" 
+                        class="px-5 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold text-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                    </svg>
+                    Replay
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. SVG Mascot Illustrations ---
+        const MASCOT_SVGS = {
+            hopeful: `
+                <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="110" cy="115" r="85" fill="#ffe4e6" opacity="0.6"/>
+                    <circle cx="62" cy="58" r="24" fill="#d99b66"/>
+                    <circle cx="62" cy="58" r="13" fill="#f5cbb0"/>
+                    <circle cx="158" cy="58" r="24" fill="#d99b66"/>
+                    <circle cx="158" cy="58" r="13" fill="#f5cbb0"/>
+                    <ellipse cx="110" cy="165" rx="52" ry="42" fill="#d99b66"/>
+                    <ellipse cx="110" cy="168" rx="34" ry="28" fill="#f5cbb0"/>
+                    <ellipse cx="110" cy="102" rx="62" ry="52" fill="#e0a470"/>
+                    <ellipse cx="110" cy="116" rx="26" ry="20" fill="#fadec9"/>
+                    <circle cx="85" cy="96" r="7" fill="#3b2618"/>
+                    <circle cx="83" cy="93" r="2.5" fill="#ffffff"/>
+                    <circle cx="135" cy="96" r="7" fill="#3b2618"/>
+                    <circle cx="133" cy="93" r="2.5" fill="#ffffff"/>
+                    <ellipse cx="70" cy="110" rx="10" ry="6" fill="#fb7185" opacity="0.55"/>
+                    <ellipse cx="150" cy="110" rx="10" ry="6" fill="#fb7185" opacity="0.55"/>
+                    <ellipse cx="110" cy="109" rx="7" ry="5" fill="#4a2e1b"/>
+                    <path d="M 101 120 Q 110 128 119 120" stroke="#4a2e1b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <g class="animate-heartbeat" style="transform-origin: 110px 162px;">
+                        <path d="M110 186 C110 186 76 164 76 144 C76 132 86 125 96 125 C103 125 108 129 110 134 C112 129 117 125 124 125 C134 125 144 132 144 144 C144 164 110 186 110 186 Z" fill="#f43f5e"/>
+                        <path d="M86 138 C86 134 90 131 94 131" stroke="#fda4af" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    </g>
+                    <ellipse cx="77" cy="156" rx="14" ry="11" transform="rotate(-20 77 156)" fill="#e0a470" stroke="#c78752" stroke-width="1.5"/>
+                    <ellipse cx="143" cy="156" rx="14" ry="11" transform="rotate(20 143 156)" fill="#e0a470" stroke="#c78752" stroke-width="1.5"/>
+                </svg>
+            `,
+            pleading: `
+                <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="110" cy="115" r="85" fill="#ffe4e6" opacity="0.6"/>
+                    <ellipse cx="56" cy="68" rx="23" ry="18" transform="rotate(-25 56 68)" fill="#d99b66"/>
+                    <ellipse cx="164" cy="68" rx="23" ry="18" transform="rotate(25 164 68)" fill="#d99b66"/>
+                    <ellipse cx="110" cy="168" rx="50" ry="40" fill="#d99b66"/>
+                    <ellipse cx="110" cy="170" rx="32" ry="26" fill="#f5cbb0"/>
+                    <ellipse cx="110" cy="105" rx="62" ry="52" fill="#e0a470"/>
+                    <ellipse cx="110" cy="120" rx="25" ry="19" fill="#fadec9"/>
+                    <path d="M 73 83 Q 85 77 95 85" stroke="#4a2e1b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M 147 83 Q 135 77 125 85" stroke="#4a2e1b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <circle cx="85" cy="98" r="9.5" fill="#3b2618"/>
+                    <circle cx="82" cy="94" r="3.5" fill="#ffffff"/>
+                    <circle cx="88" cy="101" r="1.8" fill="#ffffff"/>
+                    <circle cx="135" cy="98" r="9.5" fill="#3b2618"/>
+                    <circle cx="132" cy="94" r="3.5" fill="#ffffff"/>
+                    <circle cx="138" cy="101" r="1.8" fill="#ffffff"/>
+                    <path d="M 72 106 Q 68 114 72 117 Q 76 114 72 106 Z" fill="#60a5fa"/>
+                    <path d="M 148 106 Q 144 114 148 117 Q 152 114 148 106 Z" fill="#60a5fa"/>
+                    <ellipse cx="110" cy="112" rx="7" ry="5" fill="#4a2e1b"/>
+                    <path d="M 100 127 Q 110 120 120 127" stroke="#4a2e1b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="96" cy="158" rx="13" ry="15" fill="#e0a470" stroke="#c78752" stroke-width="1.5"/>
+                    <ellipse cx="124" cy="158" rx="13" ry="15" fill="#e0a470" stroke="#c78752" stroke-width="1.5"/>
+                </svg>
+            `,
+            celebrating: `
+                <svg viewBox="0 0 240 220" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="120" cy="115" r="92" fill="#fecdd3" opacity="0.55"/>
+                    <path d="M120 42 C120 42 106 31 106 22 C106 16 111 13 115 13 C118 13 119 15 120 17 C121 15 122 13 125 13 C129 13 134 16 134 22 C134 31 120 42 120 42 Z" fill="#f43f5e" class="animate-heartbeat" style="transform-origin: 120px 28px;"/>
+                    <path d="M62 56 C62 56 53 49 53 43 C53 39 56 37 59 37 C61 37 62 38 62 40 C62 38 63 37 65 37 C68 37 71 39 71 43 C71 49 62 56 62 56 Z" fill="#fb7185"/>
+                    <path d="M180 56 C180 56 171 49 171 43 C171 39 174 37 177 37 C179 37 180 38 180 40 C180 38 181 37 183 37 C186 37 189 39 189 43 C189 49 180 56 180 56 Z" fill="#fb7185"/>
+                    <g transform="translate(-8, 5)">
+                        <circle cx="58" cy="68" r="18" fill="#d99b66"/>
+                        <circle cx="58" cy="68" r="10" fill="#f5cbb0"/>
+                        <circle cx="115" cy="68" r="18" fill="#d99b66"/>
+                        <ellipse cx="90" cy="155" rx="42" ry="38" fill="#d99b66"/>
+                        <ellipse cx="88" cy="102" rx="46" ry="40" fill="#e0a470"/>
+                        <ellipse cx="94" cy="112" rx="20" ry="15" fill="#fadec9"/>
+                        <path d="M 70 96 Q 77 88 84 96" stroke="#3b2618" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <path d="M 98 96 Q 105 88 112 96" stroke="#3b2618" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="66" cy="107" rx="8" ry="5" fill="#fb7185" opacity="0.6"/>
+                        <ellipse cx="94" cy="106" rx="5.5" ry="4" fill="#4a2e1b"/>
+                        <path d="M 87 115 Q 94 123 101 115" stroke="#4a2e1b" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                    </g>
+                    <g transform="translate(8, 5)">
+                        <circle cx="125" cy="68" r="18" fill="#f3e8e2"/>
+                        <circle cx="182" cy="68" r="18" fill="#f3e8e2"/>
+                        <circle cx="182" cy="68" r="10" fill="#fbcfe8"/>
+                        <ellipse cx="150" cy="155" rx="42" ry="38" fill="#fff7f5" stroke="#f3e8e2" stroke-width="2"/>
+                        <ellipse cx="152" cy="102" rx="46" ry="40" fill="#fff7f5" stroke="#f3e8e2" stroke-width="2"/>
+                        <ellipse cx="146" cy="112" rx="20" ry="15" fill="#ffe4e6"/>
+                        <path d="M 128 96 Q 135 88 142 96" stroke="#3b2618" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <path d="M 156 96 Q 163 88 170 96" stroke="#3b2618" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="174" cy="107" rx="8" ry="5" fill="#fb7185" opacity="0.6"/>
+                        <ellipse cx="146" cy="106" rx="5.5" ry="4" fill="#4a2e1b"/>
+                        <path d="M 139 115 Q 146 123 153 115" stroke="#4a2e1b" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                    </g>
+                    <ellipse cx="120" cy="152" rx="24" ry="13" fill="#e0a470" stroke="#c78752" stroke-width="1.5"/>
+                    <path d="M120 166 C120 166 102 153 102 142 C102 135 107 131 113 131 C117 131 119 133 120 136 C121 133 123 131 127 131 C133 131 138 135 138 142 C138 153 120 166 120 166 Z" fill="#e11d48"/>
+                </svg>
+            `
+        };
+
+        // --- 2. Pleading Phrases & State ---
+        const PLEADING_PHRASES = [
+            "Are you sure, Harini? 🥺",
+            "Think again! 💔",
+            "Please don't break my heart! 😭",
+            "Catch me if you can! 😜",
+            "Too slow! Click Yes instead 💖",
+            "Give me a chance! 🙏✨",
+            "No is not an option! 😘",
+            "Look how big the Yes button is! 👀💕",
+            "I'll buy you chocolate! 🍫🥰",
+            "Pretty please with a cherry on top? 🍒"
+        ];
+
+        const NO_BUTTON_LABELS = [
+            "No",
+            "Are you sure?",
+            "Really?!",
+            "Try again!",
+            "Nope! 😜",
+            "Can't catch me!",
+            "Still No?!",
+            "Oops missed!",
+            "Click Yes! 👉",
+            "Nice try! 😂"
+        ];
+
+        let state = {
+            noDodgeCount: 0,
+            isAccepted: false
+        };
+
+        // --- DOM Elements ---
+        const proposalCard = document.getElementById('proposal-card');
+        const mascotContainer = document.getElementById('mascot-container');
+        const proposalView = document.getElementById('proposal-view');
+        const celebrationView = document.getElementById('celebration-view');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const pleadingSubtitle = document.getElementById('pleading-subtitle');
+        const buttonsWrapper = document.getElementById('buttons-wrapper');
+        const replayBtn = document.getElementById('replay-btn');
+
+        function setMascot(type) {
+            mascotContainer.innerHTML = MASCOT_SVGS[type] || MASCOT_SVGS.hopeful;
+        }
+
+        // --- 3. Floating Hearts Background Generator ---
+        function initFloatingHearts() {
+            const container = document.getElementById('hearts-bg');
+            const heartChars = ['❤️', '💖', '💕', '💗', '💓', '🌸'];
+            const count = 18;
+
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+                
+                const left = Math.random() * 100;
+                const duration = 8 + Math.random() * 10;
+                const delay = Math.random() * 10;
+                const size = 14 + Math.random() * 18;
+
+                heart.style.left = `${left}vw`;
+                heart.style.fontSize = `${size}px`;
+                heart.style.animationDuration = `${duration}s`;
+                heart.style.animationDelay = `-${delay}s`;
+
+                container.appendChild(heart);
+            }
+        }
+
+        // --- 4. Playful "No" Evasion Inside Card Layout ---
+        function moveNoButtonRandomly() {
+            const padding = 16;
+
+            if (noBtn.parentElement !== proposalCard) {
+                const cardRect = proposalCard.getBoundingClientRect();
+                const initialRect = noBtn.getBoundingClientRect();
+                proposalCard.appendChild(noBtn);
+                noBtn.style.position = 'absolute';
+                noBtn.style.left = `${initialRect.left - cardRect.left}px`;
+                noBtn.style.top = `${initialRect.top - cardRect.top}px`;
+                noBtn.style.margin = '0';
+                noBtn.style.zIndex = '30';
+            }
+
+            const cardRect = proposalCard.getBoundingClientRect();
+            const yesRect = yesBtn.getBoundingClientRect();
+            const yesRel = {
+                left: yesRect.left - cardRect.left,
+                right: yesRect.right - cardRect.left,
+                top: yesRect.top - cardRect.top,
+                bottom: yesRect.bottom - cardRect.top
+            };
+
+            const btnWidth = noBtn.offsetWidth || 100;
+            const btnHeight = noBtn.offsetHeight || 48;
+
+            const maxX = Math.max(padding, proposalCard.clientWidth - btnWidth - padding);
+            const maxY = Math.max(padding, proposalCard.clientHeight - btnHeight - padding);
+
+            const currentLeft = parseFloat(noBtn.style.left) || 0;
+            const currentTop = parseFloat(noBtn.style.top) || 0;
+
+            let randomX = padding;
+            let randomY = padding;
+            let attempts = 0;
+
+            do {
+                randomX = padding + Math.random() * (maxX - padding);
+                randomY = padding + Math.random() * (maxY - padding);
+                attempts++;
+
+                const overlapsYes = !(
+                    randomX + btnWidth < yesRel.left - 12 ||
+                    randomX > yesRel.right + 12 ||
+                    randomY + btnHeight < yesRel.top - 12 ||
+                    randomY > yesRel.bottom + 12
+                );
+
+                const tooCloseToCurrent =
+                    Math.hypot(randomX - currentLeft, randomY - currentTop) < 75;
+
+                if (!overlapsYes && !tooCloseToCurrent) break;
+            } while (attempts < 35);
+
+            randomX = Math.min(Math.max(padding, randomX), maxX);
+            randomY = Math.min(Math.max(padding, randomY), maxY);
+
+            noBtn.style.display = 'inline-block';
+            noBtn.style.visibility = 'visible';
+            noBtn.style.opacity = '1';
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        }
+
+        function handleNoInteraction(e) {
+            if (state.isAccepted) return;
+
+            if (e && e.type === 'touchstart') {
+                e.preventDefault();
+            }
+
+            if (state.noDodgeCount === 0) {
+                setMascot('pleading');
+            }
+
+            state.noDodgeCount++;
+
+            mascotContainer.classList.remove('animate-wiggle');
+            void mascotContainer.offsetWidth;
+            mascotContainer.classList.add('animate-wiggle');
+
+            pleadingSubtitle.textContent =
+                PLEADING_PHRASES[(state.noDodgeCount - 1) % PLEADING_PHRASES.length];
+
+            noBtn.textContent =
+                NO_BUTTON_LABELS[Math.min(state.noDodgeCount, NO_BUTTON_LABELS.length - 1)];
+
+            const scaleFactor = Math.min(1 + state.noDodgeCount * 0.1, 1.85);
+            yesBtn.style.transform = `scale(${scaleFactor})`;
+
+            moveNoButtonRandomly();
+        }
+
+        noBtn.addEventListener('mouseenter', handleNoInteraction);
+        noBtn.addEventListener('focus', handleNoInteraction);
+        noBtn.addEventListener('touchstart', handleNoInteraction, { passive: false });
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            handleNoInteraction(e);
+        });
+
+        window.addEventListener('resize', () => {
+            if (state.noDodgeCount > 0 && !state.isAccepted) {
+                moveNoButtonRandomly();
+            }
+        });
+
+        // --- 5. "Yes" Celebration Trigger ---
+        function acceptProposal() {
+            if (state.isAccepted) return;
+            state.isAccepted = true;
+
+            noBtn.style.display = 'none';
+            yesBtn.style.transform = '';
+
+            setMascot('celebrating');
+
+            proposalView.classList.add('hidden');
+            celebrationView.classList.remove('hidden');
+
+            launchConfetti();
+        }
+
+        yesBtn.addEventListener('click', acceptProposal);
+
+        // --- 6. Replay ---
+        function resetProposal() {
+            state.isAccepted = false;
+            state.noDodgeCount = 0;
+            setMascot('hopeful');
+            pleadingSubtitle.textContent = "Every moment with you feels like magic 💕";
+
+            if (noBtn.parentElement !== buttonsWrapper) {
+                buttonsWrapper.appendChild(noBtn);
+            }
+            noBtn.style.position = '';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            noBtn.style.margin = '';
+            noBtn.style.display = 'inline-block';
+            noBtn.textContent = "No";
+            yesBtn.style.transform = '';
+
+            celebrationView.classList.add('hidden');
+            proposalView.classList.remove('hidden');
+        }
+
+        replayBtn.addEventListener('click', resetProposal);
+
+        // --- 7. Heart & Confetti Canvas Animation ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createConfettiParticle() {
+            const colors = ['#f43f5e', '#ec4899', '#fb7185', '#fda4af', '#fbbf24', '#a855f7'];
+            return {
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.4,
+                size: 6 + Math.random() * 8,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: 2 + Math.random() * 4,
+                speedX: (Math.random() - 0.5) * 3,
+                rotation: Math.random() * Math.PI * 2,
+                rotationSpeed: (Math.random() - 0.5) * 0.15,
+                isHeart: Math.random() > 0.45
+            };
+        }
+
+        function drawHeart(x, y, size, color, rotation) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.3, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.3, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p) => {
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.y * 0.02) * 0.8;
+                p.rotation += p.rotationSpeed;
+
+                if (p.isHeart) {
+                    drawHeart(p.x, p.y, p.size * 1.4, p.color, p.rotation);
+                } else {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                }
+            });
+
+            particles = particles.filter((p) => p.y < canvas.height + 40);
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                animationFrameId = null;
+            }
+        }
+
+        function launchConfetti() {
+            for (let i = 0; i < 140; i++) {
+                particles.push(createConfettiParticle());
+            }
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        // --- Start App ---
+        window.addEventListener('DOMContentLoaded', () => {
+            setMascot('hopeful');
+            initFloatingHearts();
+        });
+    </script>
+</body>
+</html>
